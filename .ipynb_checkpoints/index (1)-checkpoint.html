@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NYC Listing Type Predictor</title>
+  <meta name="description" content="Predict the room type of a New York City listing from its location, price and booking details." />
+
+  <!-- Fonts: Fraunces (headlines) + Manrope (interface). System fallbacks are defined in style.css -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="container topbar__inner">
+      <a class="brand" href="#top" aria-label="NYC Listing Type Predictor">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="8" fill="currentColor" />
+          <path d="M8 24V14l5-3v13M14 24V8l4-2v18M19 24V13l5 3v8" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+        <span>NYC Listing Predictor</span>
+      </a>
+      <nav class="topbar__nav" aria-label="Page sections">
+        <a href="#predict">Predict</a>
+        <a href="#how-it-works">How it works</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+
+    <!-- ============ HERO ============ -->
+    <section class="hero">
+      <div class="container hero__inner">
+        <h1>Is it a whole home, a private room, or a shared room?</h1>
+        <p class="hero__lead">
+          Enter a New York City listing's location, price and booking details.
+          Our model predicts its room type in a second.
+        </p>
+        <a class="btn btn--light" href="#predict">Start a prediction</a>
+      </div>
+
+      <!-- Decorative skyline: the one memorable element on the page -->
+      <svg class="skyline" viewBox="0 0 1200 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <pattern id="windows" width="10" height="14" patternUnits="userSpaceOnUse">
+            <rect x="3" y="4" width="3" height="5" rx="0.5" fill="#e3c27a" opacity="0.75" />
+          </pattern>
+        </defs>
+        <g fill="#16305c">
+          <rect x="0"    y="130" width="70"  height="90" />
+          <rect x="80"   y="90"  width="60"  height="130" />
+          <rect x="150"  y="150" width="80"  height="70" />
+          <rect x="240"  y="60"  width="70"  height="160" />
+          <rect x="320"  y="110" width="90"  height="110" />
+          <!-- Empire State–style tower -->
+          <rect x="450"  y="80"  width="90"  height="140" />
+          <rect x="468"  y="50"  width="54"  height="30" />
+          <rect x="480"  y="30"  width="30"  height="20" />
+          <rect x="492"  y="6"   width="6"   height="24" />
+          <rect x="580"  y="100" width="70"  height="120" />
+          <rect x="660"  y="40"  width="64"  height="180" />
+          <rect x="735"  y="120" width="90"  height="100" />
+          <rect x="835"  y="70"  width="70"  height="150" />
+          <rect x="915"  y="140" width="80"  height="80" />
+          <rect x="1005" y="95"  width="65"  height="125" />
+          <rect x="1080" y="125" width="120" height="95" />
+        </g>
+        <g fill="url(#windows)">
+          <rect x="80"   y="90"  width="60"  height="130" />
+          <rect x="240"  y="60"  width="70"  height="160" />
+          <rect x="450"  y="80"  width="90"  height="140" />
+          <rect x="660"  y="40"  width="64"  height="180" />
+          <rect x="835"  y="70"  width="70"  height="150" />
+          <rect x="1005" y="95"  width="65"  height="125" />
+        </g>
+      </svg>
+    </section>
+
+    <!-- ============ PREDICTION DASHBOARD ============ -->
+    <section class="dashboard container" id="predict">
+
+      <!-- ---- Form card ---- -->
+      <div class="card form-card">
+        <div class="card__head">
+          <div>
+            <h2>Listing details</h2>
+            <p class="muted">All fields are required.</p>
+          </div>
+          <button type="button" class="btn btn--ghost btn--sm" id="sampleBtn">Fill sample listing</button>
+        </div>
+
+        <!-- Global error banner (API / network errors) -->
+        <div class="alert" id="errorBanner" role="alert" hidden></div>
+
+        <form id="predictForm" novalidate>
+
+          <fieldset class="group">
+            <legend>Location</legend>
+            <div class="grid">
+              <div class="field">
+                <label for="neighbourhood_group">Borough</label>
+                <select id="neighbourhood_group" name="neighbourhood_group" required>
+                  <option value="" selected disabled>Select a borough</option>
+                  <option>Bronx</option>
+                  <option>Brooklyn</option>
+                  <option>Manhattan</option>
+                  <option>Queens</option>
+                  <option>Staten Island</option>
+                </select>
+                <p class="field__error" data-error-for="neighbourhood_group"></p>
+              </div>
+
+              <div class="field">
+                <label for="neighbourhood">Neighbourhood</label>
+                <input id="neighbourhood" name="neighbourhood" type="text" list="neighbourhoodList"
+                       placeholder="e.g. Crown Heights" autocomplete="off" required />
+                <datalist id="neighbourhoodList"></datalist>
+                <p class="field__hint">Pick a borough to see suggestions.</p>
+                <p class="field__error" data-error-for="neighbourhood"></p>
+              </div>
+
+              <div class="field">
+                <label for="latitude">Latitude</label>
+                <input id="latitude" name="latitude" type="number" step="any" inputmode="decimal"
+                       placeholder="40.67658" required />
+                <p class="field__hint">NYC is roughly 40.50 to 40.92.</p>
+                <p class="field__error" data-error-for="latitude"></p>
+              </div>
+
+              <div class="field">
+                <label for="longitude">Longitude</label>
+                <input id="longitude" name="longitude" type="number" step="any" inputmode="decimal"
+                       placeholder="-73.94440" required />
+                <p class="field__hint">NYC is roughly -74.25 to -73.70.</p>
+                <p class="field__error" data-error-for="longitude"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="group">
+            <legend>Pricing and booking</legend>
+            <div class="grid">
+              <div class="field">
+                <label for="price">Price per night (USD)</label>
+                <input id="price" name="price" type="number" step="any" min="0" inputmode="decimal"
+                       placeholder="100" required />
+                <p class="field__error" data-error-for="price"></p>
+              </div>
+
+              <div class="field">
+                <label for="minimum_nights">Minimum nights</label>
+                <input id="minimum_nights" name="minimum_nights" type="number" step="1" inputmode="numeric"
+                       placeholder="1" required />
+                <p class="field__hint">Between 1 and 365.</p>
+                <p class="field__error" data-error-for="minimum_nights"></p>
+              </div>
+
+              <div class="field">
+                <label for="availability_365">Days available per year</label>
+                <input id="availability_365" name="availability_365" type="number" step="1" inputmode="numeric"
+                       placeholder="83" required />
+                <p class="field__hint">Between 0 and 365.</p>
+                <p class="field__error" data-error-for="availability_365"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <fieldset class="group">
+            <legend>Reviews and host</legend>
+            <div class="grid">
+              <div class="field">
+                <label for="number_of_reviews">Total reviews</label>
+                <input id="number_of_reviews" name="number_of_reviews" type="number" step="1" min="0" inputmode="numeric"
+                       placeholder="0" required />
+                <p class="field__error" data-error-for="number_of_reviews"></p>
+              </div>
+
+              <div class="field">
+                <label for="reviews_per_month">Reviews per month</label>
+                <input id="reviews_per_month" name="reviews_per_month" type="number" step="any" min="0" inputmode="decimal"
+                       placeholder="0.0" required />
+                <p class="field__hint">Enter 0 if the listing has no reviews.</p>
+                <p class="field__error" data-error-for="reviews_per_month"></p>
+              </div>
+
+              <div class="field">
+                <label for="calculated_host_listings_count">Listings by this host</label>
+                <input id="calculated_host_listings_count" name="calculated_host_listings_count" type="number" step="1" min="0" inputmode="numeric"
+                       placeholder="2" required />
+                <p class="field__error" data-error-for="calculated_host_listings_count"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="actions">
+            <button type="submit" class="btn btn--primary" id="predictBtn">
+              <span class="btn__label">Predict room type</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="btn btn--ghost" id="clearBtn">Clear form</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- ---- Result card ---- -->
+      <aside class="card result-card" aria-live="polite" id="resultCard">
+
+        <!-- State: idle -->
+        <div class="result__state" id="stateIdle">
+          <svg class="result__icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M6 22 24 8l18 14v18H6z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+            <path d="M20 40V28h8v12" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+          </svg>
+          <h2>Your prediction appears here</h2>
+          <p class="muted">Fill in the listing details and select Predict room type.</p>
+        </div>
+
+        <!-- State: loading -->
+        <div class="result__state" id="stateLoading" hidden>
+          <div class="spinner spinner--lg" aria-hidden="true"></div>
+          <h2>Analysing listing</h2>
+          <p class="muted">Waiting for the model to respond.</p>
+        </div>
+
+        <!-- State: success -->
+        <div class="result__state" id="stateResult" hidden>
+          <p class="result__kicker">Predicted room type</p>
+          <p class="result__value" id="resultValue"></p>
+          <p class="result__desc" id="resultDesc"></p>
+          <button type="button" class="btn btn--primary" id="againBtn">Make another prediction</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ============ HOW IT WORKS ============ -->
+    <section class="how container" id="how-it-works">
+      <h2>How the prediction works</h2>
+      <ol class="steps">
+        <li class="card step">
+          <span class="step__num">1</span>
+          <h3>You describe the listing</h3>
+          <p>Location, price, minimum stay, availability, reviews and host activity are sent securely to the prediction API as JSON.</p>
+        </li>
+        <li class="card step">
+          <span class="step__num">2</span>
+          <h3>The model reads the pattern</h3>
+          <p>A Random Forest classifier, trained on about 49,000 New York Airbnb listings, compares your inputs with what it learned about each room type.</p>
+        </li>
+        <li class="card step">
+          <span class="step__num">3</span>
+          <h3>You get a room type</h3>
+          <p>The API returns one label: Entire home/apt, Private room or Shared room. The model does not return a confidence score.</p>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>Predictions are estimates from a statistical model and are not a guarantee of a listing's actual type.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

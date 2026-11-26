@@ -1,0 +1,395 @@
+/* ==========================================================
+   NYC Listing Type Predictor – stylesheet
+   Palette: navy, white, soft gray (+ one muted gold accent)
+   ========================================================== */
+
+/* ---------- 1. Design tokens ---------- */
+:root {
+  --navy-900: #0c1a36;
+  --navy-800: #112448;
+  --navy-700: #1a3463;
+  --navy-500: #3a5a94;
+  --navy-100: #e4eaf6;
+
+  --gray-50:  #f5f7fb;
+  --gray-100: #eceff5;
+  --gray-200: #dce1eb;
+  --gray-400: #98a1b3;
+  --gray-600: #586178;
+  --gray-800: #2a3247;
+
+  --white: #ffffff;
+  --gold: #e3c27a;
+  --danger: #b4232f;
+  --danger-bg: #fdecee;
+
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --radius-lg: 20px;
+  --radius-md: 12px;
+  --radius-sm: 8px;
+
+  --shadow-card: 0 1px 2px rgba(12, 26, 54, 0.05), 0 10px 30px rgba(12, 26, 54, 0.07);
+  --transition: 180ms ease;
+}
+
+/* ---------- 2. Base ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+
+body {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--gray-800);
+  background: var(--gray-50);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3 { margin: 0; color: var(--navy-900); line-height: 1.2; }
+h2 { font-size: 1.35rem; font-weight: 700; }
+h3 { font-size: 1.05rem; font-weight: 700; }
+p  { margin: 0; }
+
+a { color: inherit; }
+
+.container { width: min(1120px, 100% - 40px); margin-inline: auto; }
+.muted { color: var(--gray-600); }
+
+:focus-visible {
+  outline: 3px solid var(--navy-500);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. Top bar ---------- */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: rgba(12, 26, 54, 0.96);
+  backdrop-filter: blur(8px);
+  color: var(--white);
+}
+.topbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 64px;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--white);
+}
+.brand__mark { width: 30px; height: 30px; color: var(--navy-500); }
+.topbar__nav { display: flex; gap: 22px; }
+.topbar__nav a {
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.95rem;
+  color: var(--navy-100);
+  transition: color var(--transition);
+}
+.topbar__nav a:hover { color: var(--white); }
+
+/* ---------- 4. Hero ---------- */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--navy-900) 0%, var(--navy-800) 100%);
+  color: var(--white);
+  padding: 72px 0 0;
+}
+.hero__inner {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 150px;
+  max-width: 1120px;
+}
+.hero h1 {
+  max-width: 17ch;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.1rem, 5.2vw, 3.6rem);
+  letter-spacing: -0.015em;
+  color: var(--white);
+}
+.hero__lead {
+  max-width: 52ch;
+  margin: 20px 0 30px;
+  font-size: 1.1rem;
+  color: var(--navy-100);
+}
+.skyline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 200px;
+  display: block;
+}
+
+/* ---------- 5. Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 24px;
+  font: inherit;
+  font-weight: 600;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  text-decoration: none;
+  transition: background var(--transition), color var(--transition),
+              border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+}
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { cursor: not-allowed; opacity: 0.75; }
+
+.btn--primary { background: var(--navy-700); color: var(--white); }
+.btn--primary:hover:not(:disabled) { background: var(--navy-900); box-shadow: 0 6px 16px rgba(12, 26, 54, 0.25); }
+
+.btn--light { background: var(--white); color: var(--navy-900); }
+.btn--light:hover { background: var(--navy-100); }
+
+.btn--ghost { background: var(--white); color: var(--navy-700); border-color: var(--gray-200); }
+.btn--ghost:hover:not(:disabled) { border-color: var(--navy-500); background: var(--gray-50); }
+
+.btn--sm { padding: 8px 14px; font-size: 0.9rem; }
+
+/* ---------- 6. Cards & dashboard layout ---------- */
+.card {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  margin-top: -90px;          /* overlaps the hero's lower edge */
+  position: relative;
+  z-index: 2;
+  padding-bottom: 64px;
+}
+
+.form-card { padding: 32px; }
+.card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.card__head p { margin-top: 2px; font-size: 0.95rem; }
+
+/* ---------- 7. Form ---------- */
+.group {
+  border: 0;
+  margin: 0 0 28px;
+  padding: 0;
+  min-width: 0;
+}
+.group legend {
+  padding: 0 0 12px;
+  font-weight: 700;
+  color: var(--navy-900);
+  border-bottom: 1px solid var(--gray-100);
+  width: 100%;
+  margin-bottom: 16px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--gray-800);
+}
+.field input,
+.field select {
+  width: 100%;
+  padding: 12px 14px;
+  font: inherit;
+  color: var(--navy-900);
+  background: var(--gray-50);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--transition), box-shadow var(--transition), background var(--transition);
+}
+.field input::placeholder { color: var(--gray-400); }
+.field input:hover,
+.field select:hover { border-color: var(--gray-400); }
+.field input:focus,
+.field select:focus {
+  outline: none;
+  background: var(--white);
+  border-color: var(--navy-500);
+  box-shadow: 0 0 0 4px rgba(58, 90, 148, 0.18);
+}
+.field--invalid input,
+.field--invalid select {
+  border-color: var(--danger);
+  background: var(--danger-bg);
+}
+.field__hint  { margin-top: 5px; font-size: 0.82rem; color: var(--gray-600); }
+.field__error { margin-top: 5px; font-size: 0.85rem; font-weight: 600; color: var(--danger); }
+.field__error:empty { display: none; }
+
+.actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
+.actions .btn--primary { min-width: 220px; }
+
+/* ---------- 8. Alert banner ---------- */
+.alert {
+  margin-bottom: 22px;
+  padding: 14px 16px;
+  font-size: 0.95rem;
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid #f3c1c6;
+  border-radius: var(--radius-md);
+}
+.alert[hidden] { display: none; }
+
+/* ---------- 9. Loading spinner ---------- */
+.spinner {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border: 2.5px solid rgba(255, 255, 255, 0.4);
+  border-top-color: var(--white);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.btn.is-loading .spinner { display: inline-block; }
+.spinner--lg {
+  display: block;
+  width: 44px;
+  height: 44px;
+  border-width: 4px;
+  border-color: var(--navy-100);
+  border-top-color: var(--navy-700);
+  margin-bottom: 8px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------- 10. Result card ---------- */
+.result-card {
+  position: sticky;
+  top: 84px;
+  min-height: 340px;
+  display: flex;
+  overflow: hidden;
+}
+.result__state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 36px 28px;
+  text-align: center;
+}
+.result__state[hidden] { display: none; }
+.result__icon { width: 56px; height: 56px; color: var(--gray-400); }
+
+#stateResult {
+  background: linear-gradient(180deg, var(--navy-800), var(--navy-900));
+  color: var(--white);
+  animation: reveal 380ms ease both;   /* answers the user's action */
+}
+.result__kicker { font-size: 0.95rem; color: var(--navy-100); }
+.result__value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 3.4vw, 2.5rem);
+  line-height: 1.15;
+  color: var(--gold);
+}
+.result__desc { max-width: 30ch; margin-bottom: 14px; color: var(--navy-100); }
+#stateResult .btn--primary { background: var(--white); color: var(--navy-900); }
+#stateResult .btn--primary:hover { background: var(--navy-100); box-shadow: none; }
+
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ---------- 11. How it works ---------- */
+.how { padding-bottom: 72px; }
+.how h2 { margin-bottom: 24px; font-size: 1.6rem; }
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+.step { padding: 26px; }
+.step h3 { margin: 14px 0 8px; }
+.step p { color: var(--gray-600); font-size: 0.97rem; }
+.step__num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  font-weight: 700;
+  color: var(--white);
+  background: var(--navy-700);
+  border-radius: 50%;
+}
+
+/* ---------- 12. Footer ---------- */
+.footer {
+  padding: 28px 0;
+  font-size: 0.88rem;
+  color: var(--navy-100);
+  background: var(--navy-900);
+}
+
+/* ---------- 13. Responsive ---------- */
+@media (max-width: 960px) {
+  .dashboard { grid-template-columns: 1fr; margin-top: -70px; }
+  .result-card { position: static; min-height: 260px; }
+  .steps { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .hero { padding-top: 48px; }
+  .hero__inner { padding-bottom: 120px; }
+  .topbar__nav { gap: 14px; }
+  .topbar__nav a { font-size: 0.88rem; }
+  .brand span { font-size: 0.95rem; }
+  .form-card { padding: 22px 18px; }
+  .card__head { flex-direction: column; }
+  .grid { grid-template-columns: 1fr; }
+  .actions .btn { width: 100%; }
+}
+
+/* ---------- 14. Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+  .spinner { animation-duration: 1.6s !important; }
+}
